@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body>
+    <button id="baglanBtn">Bağlan</button>
+    <button id="kalkBtn">Kalk</button>
+    <button id="oturBtn">otur</button>
+    <button id="ileriBtn">ileri 1</button>
+    <button id="geriBtn">geri 1</button>
+    <button id="solyanaBtn">sol yana 1</button>
+    <button id="sagyanaBtn">sag yana 1</button>
+    <button id="donsolBtn">don sol 1</button>
+    <button id="donsagBtn">don sag 1</button>
+    <pre id="kayit"></pre>
+
+    <script>
+        //javascript 
+        let rx = null;
+        let tx = null;
+
+        const SERVIS = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+        const RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+        const TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+        function kaydaYaz(metin){
+            document.getElementById("kayit").textContent += metin + "\n";
+        }
+
+        async function baglan() {
+            const cihaz = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVIS] }] }); //listeyi ac, bu servisi tasiyanlari goster
+            cihaz.addEventListener("gattserverdisconnected", () => {
+                kaydaYaz("Baglanti koptu!");
+                rx = null;
+                tx = null;
+
+            });    
+            const sunucu = await cihaz.gatt.connect(); //createServer() ile ayni
+            const servis = await sunucu.getPrimaryService(SERVIS);
+            rx = await servis.getCharacteristic(RX);
+            tx = await servis.getCharacteristic(TX);
+                
+            tx.addEventListener("characteristicvaluechanged", (olay) =>{
+            const metin = new TextDecoder().decode(olay.target.value);
+            kaydaYaz(metin);
+            }); 
+     
+            await tx.startNotifications();
+            kaydaYaz("Baglandi!");
+        }
+        
+    
+        async function gonder(komut){
+            if (!rx){
+                kaydaYaz("Once baglan!");
+                return;
+            }
+            const baytlar = new TextEncoder().encode(komut);
+            await rx.writeValueWithoutResponse(baytlar);
+
+
+        }
+    
+        document.getElementById("baglanBtn").onclick = baglan;
+        document.getElementById("kalkBtn").onclick = () => gonder("kalk");
+        document.getElementById("oturBtn").onclick = () => gonder("otur");
+        document.getElementById("ileriBtn").onclick = () => gonder("ileri 1");
+        document.getElementById("geriBtn").onclick = () => gonder("geri 1");
+        document.getElementById("solyanaBtn").onclick = () => gonder("sol_yana 1");
+        document.getElementById("sagyanaBtn").onclick = () => gonder("sag_yana 1");
+        document.getElementById("donsolBtn").onclick = () => gonder("don_sol 1 10");
+        document.getElementById("donsagBtn").onclick = () => gonder("don_sag 1 10");
+   
+    </script>
+
+</body>
+</html>

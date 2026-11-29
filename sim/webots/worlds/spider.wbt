@@ -1,0 +1,210 @@
+#VRML_SIM R2025a utf8
+
+
+WorldInfo {
+  info [ "Spideresp - ESP32 + PCA9685 + 12x SG90 dort bacakli orumcek" ]
+  title "Spideresp"
+  basicTimeStep 4
+  contactProperties [
+    ContactProperties { material2 "ayak" coulombFriction [ 0.9 ] softCFM 0.0001 }
+  ]
+}
+Viewpoint {
+  orientation 0.199351 0.0705761 -0.977383 2.475337
+  position 0.42 0.34 0.26
+  follow "Spideresp"
+}
+Background { skyColor [ 0.72 0.78 0.86 ] }
+DirectionalLight { direction -0.4 -0.3 -1 intensity 2.2 castShadows TRUE }
+DirectionalLight { direction 0.5 0.6 -0.6 intensity 0.6 }
+DEF ZEMIN Solid {
+  name "zemin"
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColorMap ImageTexture { url [ "textures/grid.png" ] }
+        roughness 1 metalness 0
+        textureTransform TextureTransform { scale 20 20 }
+      }
+      geometry Plane { size 2 2 }
+    }
+  ]
+  boundingObject Plane { size 2 2 }
+}
+DEF SPIDER Robot {
+  translation 0 0 0.068
+  name "Spideresp"
+  controller "spider_gui"
+  supervisor TRUE
+  children [
+    Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/body.stl"] } castShadows FALSE }
+    Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/body_servos.stl"] } castShadows FALSE }
+
+    DEF LEG_ON_SOL HingeJoint {
+      jointParameters HingeJointParameters { axis 0 0 1 anchor 0.038075 -0.0394 0 }
+      device [ RotationalMotor { name "coxa_0" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "coxa_0_sensor" } ]
+      endPoint Solid {
+        translation 0.038075 -0.0394 0
+        rotation 0 0 1 -0.785398
+        name "coxa_on_sol"
+        children [
+          Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/coxa.stl"] } castShadows FALSE }
+          Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/coxa_servos.stl"] } castShadows FALSE }
+          HingeJoint {
+            jointParameters HingeJointParameters { axis 0 1 0 anchor 0.0279 0.00086 0.01823 }
+            device [ RotationalMotor { name "femur_0" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "femur_0_sensor" } ]
+            endPoint Solid {
+              translation 0.0279 0.00086 0.01823
+              name "femur_on_sol"
+              children [
+                Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/femur.stl"] } castShadows FALSE }
+                HingeJoint {
+                  jointParameters HingeJointParameters { axis 0 1 0 anchor 0.05 0 0 }
+                  device [ RotationalMotor { name "tibia_0" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "tibia_0_sensor" } ]
+                  endPoint Solid {
+                    translation 0.05 0 0
+                    name "tibia_on_sol"
+                    contactMaterial "ayak"
+                    children [
+                      Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/tibia_R.stl"] } castShadows FALSE }
+                      Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/tibia_servo_R.stl"] } castShadows FALSE }
+                    ]
+                    boundingObject Pose { translation 1.35095e-19 -0.00225 -0.0807242 children [ Sphere { radius 0.003 } ] }
+                    physics Physics { density -1 mass 0.022 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+                  }
+                }
+              ]
+              physics Physics { density -1 mass 0.008 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+            }
+          }
+        ]
+        physics Physics { density -1 mass 0.022 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+      }
+    }
+    DEF LEG_ON_SAG HingeJoint {
+      jointParameters HingeJointParameters { axis 0 0 1 anchor 0.038075 0.0394 0 }
+      device [ RotationalMotor { name "coxa_1" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "coxa_1_sensor" } ]
+      endPoint Solid {
+        translation 0.038075 0.0394 0
+        rotation 0 0 1 0.785398
+        name "coxa_on_sag"
+        children [
+          Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/coxa_m.stl"] } castShadows FALSE }
+          Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/coxa_servos_m.stl"] } castShadows FALSE }
+          HingeJoint {
+            jointParameters HingeJointParameters { axis 0 1 0 anchor 0.0279 -0.00086 0.01823 }
+            device [ RotationalMotor { name "femur_1" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "femur_1_sensor" } ]
+            endPoint Solid {
+              translation 0.0279 -0.00086 0.01823
+              name "femur_on_sag"
+              children [
+                Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/femur.stl"] } castShadows FALSE }
+                HingeJoint {
+                  jointParameters HingeJointParameters { axis 0 1 0 anchor 0.05 0 0 }
+                  device [ RotationalMotor { name "tibia_1" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "tibia_1_sensor" } ]
+                  endPoint Solid {
+                    translation 0.05 0 0
+                    name "tibia_on_sag"
+                    contactMaterial "ayak"
+                    children [
+                      Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/tibia_L.stl"] } castShadows FALSE }
+                      Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/tibia_servo_L.stl"] } castShadows FALSE }
+                    ]
+                    boundingObject Pose { translation 1.1158e-19 0.00225 -0.080744 children [ Sphere { radius 0.003 } ] }
+                    physics Physics { density -1 mass 0.022 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+                  }
+                }
+              ]
+              physics Physics { density -1 mass 0.008 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+            }
+          }
+        ]
+        physics Physics { density -1 mass 0.022 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+      }
+    }
+    DEF LEG_ARKA_SOL HingeJoint {
+      jointParameters HingeJointParameters { axis 0 0 1 anchor -0.038075 -0.0394 0 }
+      device [ RotationalMotor { name "coxa_2" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "coxa_2_sensor" } ]
+      endPoint Solid {
+        translation -0.038075 -0.0394 0
+        rotation 0 0 1 -2.356194
+        name "coxa_arka_sol"
+        children [
+          Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/coxa_m.stl"] } castShadows FALSE }
+          Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/coxa_servos_m.stl"] } castShadows FALSE }
+          HingeJoint {
+            jointParameters HingeJointParameters { axis 0 1 0 anchor 0.0279 -0.00086 0.01823 }
+            device [ RotationalMotor { name "femur_2" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "femur_2_sensor" } ]
+            endPoint Solid {
+              translation 0.0279 -0.00086 0.01823
+              name "femur_arka_sol"
+              children [
+                Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/femur.stl"] } castShadows FALSE }
+                HingeJoint {
+                  jointParameters HingeJointParameters { axis 0 1 0 anchor 0.05 0 0 }
+                  device [ RotationalMotor { name "tibia_2" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "tibia_2_sensor" } ]
+                  endPoint Solid {
+                    translation 0.05 0 0
+                    name "tibia_arka_sol"
+                    contactMaterial "ayak"
+                    children [
+                      Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/tibia_L.stl"] } castShadows FALSE }
+                      Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/tibia_servo_L.stl"] } castShadows FALSE }
+                    ]
+                    boundingObject Pose { translation 1.1158e-19 0.00225 -0.080744 children [ Sphere { radius 0.003 } ] }
+                    physics Physics { density -1 mass 0.022 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+                  }
+                }
+              ]
+              physics Physics { density -1 mass 0.008 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+            }
+          }
+        ]
+        physics Physics { density -1 mass 0.022 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+      }
+    }
+    DEF LEG_ARKA_SAG HingeJoint {
+      jointParameters HingeJointParameters { axis 0 0 1 anchor -0.038075 0.0394 0 }
+      device [ RotationalMotor { name "coxa_3" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "coxa_3_sensor" } ]
+      endPoint Solid {
+        translation -0.038075 0.0394 0
+        rotation 0 0 1 2.356194
+        name "coxa_arka_sag"
+        children [
+          Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/coxa.stl"] } castShadows FALSE }
+          Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/coxa_servos.stl"] } castShadows FALSE }
+          HingeJoint {
+            jointParameters HingeJointParameters { axis 0 1 0 anchor 0.0279 0.00086 0.01823 }
+            device [ RotationalMotor { name "femur_3" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "femur_3_sensor" } ]
+            endPoint Solid {
+              translation 0.0279 0.00086 0.01823
+              name "femur_arka_sag"
+              children [
+                Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/femur.stl"] } castShadows FALSE }
+                HingeJoint {
+                  jointParameters HingeJointParameters { axis 0 1 0 anchor 0.05 0 0 }
+                  device [ RotationalMotor { name "tibia_3" maxVelocity 7 maxTorque 0.25 minPosition -1.62 maxPosition 1.62 } PositionSensor { name "tibia_3_sensor" } ]
+                  endPoint Solid {
+                    translation 0.05 0 0
+                    name "tibia_arka_sag"
+                    contactMaterial "ayak"
+                    children [
+                      Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.1 roughness 0.6 metalness 0 } geometry Mesh { url ["meshes/tibia_R.stl"] } castShadows FALSE }
+                      Shape { appearance PBRAppearance { baseColor 0.15 0.25 0.75 roughness 0.4 metalness 0 } geometry Mesh { url ["meshes/tibia_servo_R.stl"] } castShadows FALSE }
+                    ]
+                    boundingObject Pose { translation 1.35095e-19 -0.00225 -0.0807242 children [ Sphere { radius 0.003 } ] }
+                    physics Physics { density -1 mass 0.022 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+                  }
+                }
+              ]
+              physics Physics { density -1 mass 0.008 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+            }
+          }
+        ]
+        physics Physics { density -1 mass 0.022 centerOfMass [ 0 0 0 ] inertiaMatrix [1.5e-05 1.5e-05 1.5e-05, 0 0 0] }
+      }
+    }
+  ]
+  boundingObject Pose { translation 0 0 0.008 children [ Box { size 0.11 0.092 0.026 } ] }
+  physics Physics { density -1 mass 0.22 centerOfMass [ 0 0 0.005 ] inertiaMatrix [2e-4 2e-4 3e-4, 0 0 0] }
+}
