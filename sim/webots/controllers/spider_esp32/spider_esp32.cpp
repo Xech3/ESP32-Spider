@@ -61,6 +61,13 @@ static void adim() {
   if (!g_otomatik.empty() && t >= g_sonraki_otomatik) {
     std::string k = g_otomatik.front();
     g_otomatik.pop_front();
+    // "bekle N": seriye gonderilmez, sonraki komutu N saniye geciktirir (test icin)
+    if (k.rfind("bekle ", 0) == 0) {
+      g_sonraki_otomatik = t + atof(k.c_str() + 6);
+      printf("[sim] %s\n", k.c_str());
+      fflush(stdout);
+      return;
+    }
     printf("> %s\n", k.c_str());
     fflush(stdout);
     for (char c : k) g_giris.push_back(c);

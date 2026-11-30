@@ -63,6 +63,15 @@ const int siraSag[4]   = {0, 1, 2, 3};
 
 const int siradonme[4] = {0,3,2,1}; //donmeyuru yon siralari
 
+const float DONME_ACI = 15.0;
+
+const int DUR = 0, ILERI = 1, GERI = 2, SOL = 3, SAG = 4, DON_SOL = 5, DON_SAG = 6;
+
+int istenen = DUR;   // kullanıcının istediği (komutlar bunu değiştirir)
+int calisan = DUR;   // robotun şu an yaptığı
+
+
+
 
 const uint8_t kanallar[4][3] = {
 //Coxa Femur Tibia    
@@ -217,11 +226,6 @@ void yukseklikAyarla(float hedefZ){
 
 }
 
-
-
-
-
-
 void testservolar() {
 
     for (int i=0; i<4; i++){
@@ -243,11 +247,7 @@ void testservolar() {
     Serial.println("Tur tamamlandi");
     delay(3000);
 
-
-
-
 }
-
 
 void adimAt(int bacak){
         bacakKonumla(bacak, NOTR_R, mevcutZ + ADIM_YUKSEKLIK);
@@ -268,11 +268,6 @@ void trotwalk(int adim_sayisi){
     float hedefA = 90 + ADIM_ACI;          
     float hedefB = 90 - ADIM_ACI;
  
-   
-    
-   
-    
-    
     for (int j=0; j < adim_sayisi; j++){
         bacakKonumla(0, NOTR_R, mevcutZ + ADIM_YUKSEKLIK); //Faz 1: A kalkar
         bacakKonumla(3, NOTR_R, mevcutZ + ADIM_YUKSEKLIK); //Faz 1: A kalkar
@@ -342,9 +337,6 @@ void govdeKaydir(float ileriD, float solD){
         ayakKonumla3b(b, yeniIleri, yeniDisari, ayakZ[b]);
 
     }
-
-
-
 }
 
 void govdeKaydirYumusak(float ileriD, float solD, int n){
@@ -352,9 +344,7 @@ void govdeKaydirYumusak(float ileriD, float solD, int n){
         govdeKaydir(ileriD / n, solD / n);
         delay(20);
     }
- 
-
-}
+ }
 
 void ayakGotur(int b, float hedefIleri, float hedefDisari, float hedefZ, int n){
     float basIleri = ayakIleri[b];
@@ -370,11 +360,7 @@ void ayakGotur(int b, float hedefIleri, float hedefDisari, float hedefZ, int n){
         delay(20);
     }
 
-
-
 }
-
-
 
 void bacakAdim(int b, float boyIleri, float boySol){
     float yerZ = ayakZ[b];    // kaldirmadan once!
@@ -395,24 +381,34 @@ void bacakAdim(int b, float boyIleri, float boySol){
     //delay(300);
 }
 
-
-void creepwalk(int adimSayisi, float yonIleri, float yonSol, const int sira[4]){
-    
+void creepwalkbaslat(float yonIleri, float yonSol){
     govdeKaydirYumusak(yonIleri / 2, yonSol/ 2, YUMUSAKLIK);
-    for (int i=0; i<adimSayisi; i++){
+}
+
+void creepwalkTur(float yonIleri, float yonSol, const int sira[4]){
         for (int j = 0; j < 4; j++){
             bacakAdim(sira[j], yonIleri, yonSol);  
         }
         govdeKaydirYumusak(yonIleri, yonSol, YUMUSAKLIK);    
     }
-        
-    
+
+void creepwalkBitir(float yonIleri, float yonSol, const int sira[4]){
     for (int k = 0; k < 4; k++){
         bacakAdim(sira[k], yonIleri/2, yonSol/2);
             
     }
 
 }
+
+void creepwalk(int adimsayisi, float yonIleri, float yonSol, const int sira[4]){
+    creepwalkbaslat(yonIleri,  yonSol);
+    for (int k = 0; k < adimsayisi; k++){
+        creepwalkTur(yonIleri,  yonSol, sira);
+      }
+    creepwalkBitir(yonIleri,  yonSol, sira);
+
+}
+
 
 
 void ayakDondur(int b, float aci){
@@ -442,33 +438,20 @@ void ayakDondurYumusak(int b, float aci, int n){
         ayakDondur(b, aci / n);
         delay(20);
     }
-
-
-
 }
-
-
-
 
 void govdeDondur(float aci){
 
     for(int b=0; b<4; b++){
         ayakDondur(b, -aci);
     }
-
-
-
 }
 
 void govdeDondurYumusak(float aci, int n){
-
     for(int k=0; k<n; k++){
         govdeDondur(aci / n);
         delay(20);
     }
-
-
-
 }
 
 void bacakDonmeAdimi(int b, float aci){
@@ -504,23 +487,110 @@ void bacakDonmeAdimi(int b, float aci){
     //delay(300);
 }
 
-
-void donmeYuru(int turSayisi, float aci, const int sira[4]){
+void donmeBaslat(float aci){
     govdeDondurYumusak(aci/2, YUMUSAKLIK);
-    for (int i=0; i<turSayisi; i++){
-        for (int j=0; j<4; j++){
-            bacakDonmeAdimi(siradonme[j], aci);
+}
+
+void donmeTur(float aci, const int sira[4]){
+    for (int j=0; j<4; j++){
+            bacakDonmeAdimi(sira[j], aci);
         }
         govdeDondurYumusak(aci, YUMUSAKLIK);
-    
-    }
+}
 
+void donmeBitir(float aci, const int sira[4]){
     for (int k=0; k<4; k++){
-        bacakDonmeAdimi(siradonme[k], aci/2);
+        bacakDonmeAdimi(sira[k], aci/2);
     }
-
 
 }
+
+
+void donmeYuru(int turSayisi, float aci, const int sira[4]){
+    donmeBaslat(aci);
+    for (int i=0; i<turSayisi; i++){
+        donmeTur(aci, sira);    
+    
+    }
+    donmeBitir(aci, sira);
+}
+
+
+
+void hareketBaslat(int h){
+    if (h == ILERI){
+    creepwalkbaslat(ADIM_BOYU, 0);
+    }
+        else if (h == GERI){
+        creepwalkbaslat(-ADIM_BOYU, 0);
+        } 
+        else if (h == SOL){
+        creepwalkbaslat(0, ADIM_BOYU);    
+        }
+        else if (h == SAG){
+        creepwalkbaslat(0, -ADIM_BOYU);
+        }
+        else if (h == DON_SOL){
+        donmeBaslat(-DONME_ACI);    
+        }
+        else if (h == DON_SAG){
+        donmeBaslat(DONME_ACI);
+        }
+    
+
+    
+}
+
+
+void hareketTur(int h){
+    
+    if (h == ILERI){
+    creepwalkTur(ADIM_BOYU, 0, siraIleri);
+    }
+        else if (h == GERI){
+        creepwalkTur(-ADIM_BOYU, 0, siraGeri);
+        } 
+        else if (h == SOL){
+        creepwalkTur(0, ADIM_BOYU, siraSol);    
+        }
+        else if (h == SAG){
+        creepwalkTur(0, -ADIM_BOYU, siraSag);
+        }
+        else if (h == DON_SOL){
+        donmeTur(-DONME_ACI, siradonme);    
+        }
+        else if (h == DON_SAG){
+        donmeTur(DONME_ACI, siradonme);
+        }
+}
+
+
+
+void hareketBitir(int h){
+    if (h == ILERI){
+    creepwalkBitir(ADIM_BOYU, 0, siraIleri);
+    }
+        else if (h == GERI){
+        creepwalkBitir(-ADIM_BOYU, 0, siraGeri);
+        } 
+        else if (h == SOL){
+        creepwalkBitir(0, ADIM_BOYU, siraSol);    
+        }
+        else if (h == SAG){
+        creepwalkBitir(0, -ADIM_BOYU, siraSag);
+        }
+        else if (h == DON_SOL){
+        donmeBitir(-DONME_ACI, siradonme);   
+        }
+        else if (h == DON_SAG){
+        donmeBitir(DONME_ACI, siradonme);
+        }
+
+    
+}
+
+
+
 
 
 void yardimGoster() {
@@ -566,6 +636,7 @@ class SunucuGeriCagri : public BLEServerCallbacks {
         BLEDevice::startAdvertising();
         Serial.println("BLE Baglantisi Koptu!");
         bleBagli = false;
+        istenen = DUR;
     }
 };
 
@@ -940,6 +1011,34 @@ void komutIsle(String komut) {
 
         }
 
+        else if (komut == "git ileri") {
+            istenen = ILERI;
+        }
+
+        else if (komut == "git geri") {
+            istenen = GERI;
+        }
+
+        else if (komut == "git sag") {
+            istenen = SAG;
+        }
+
+        else if (komut == "git sol") {
+            istenen = SOL;
+        }
+
+        else if (komut == "don sag") {
+            istenen = DON_SAG;
+        }
+
+        else if (komut == "don sol") {
+            istenen = DON_SOL;
+        }
+
+        else if (komut == "dur") {
+            istenen = DUR;
+        }
+
         else if (komut == "cikis") {
             Serial.println("Seri port kapatiliyor...");
             Serial.end();
@@ -950,6 +1049,7 @@ void komutIsle(String komut) {
         else{
             Serial.println("Gecersiz komut. 'yardim' yazarak komutlari gorebilirsiniz...");
         }
+  
     }
 
  
@@ -1015,5 +1115,22 @@ void loop(){
 
     }
 
+    if(istenen != calisan  && calisan != DUR){
+        hareketBitir(calisan);
+        calisan = DUR;
+
+    }
+
+    if(istenen != calisan  && istenen != DUR){
+        hareketBaslat(istenen);
+        calisan = istenen;
+        
+    }
+
+    if(calisan != DUR){
+        hareketTur(calisan);
+        
+        
+    }
 
 }
