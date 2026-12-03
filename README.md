@@ -31,7 +31,7 @@ Bacak üstten ve yandan iki ayrı düzlemde çözülür.
 
 **Üstten (coxa):** Ayağın coxa eksenine göre konumu `(ileri, dışarı)` ise:
 
-$$\varphi = \operatorname{atan2}(\text{ileri},\ \text{dışarı}), \qquad h = \sqrt{\text{ileri}^2 + \text{dışarı}^2}$$
+$$\varphi = \mathrm{atan2}(\text{ileri},\ \text{dışarı}), \qquad h = \sqrt{\text{ileri}^2 + \text{dışarı}^2}$$
 
 **Yandan (femur + tibia):** Coxa uzunluğu çıkarıldıktan sonra kalan yatay mesafe `r = h − 27.9 mm` ve yükseklik `z` ile iki bağlantılı kol (L1 = 50 mm, L2 = 81 mm) kosinüs teoremiyle çözülür:
 
