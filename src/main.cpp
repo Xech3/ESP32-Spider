@@ -53,7 +53,7 @@ const int on[4] = {+1, +1, -1, -1};   // on bacaklar +1, arka bacaklar -1
 const float KAYMA = 10.0;       // govde kaydirma (mm)
 const float ADIM_BOYU = 40.0;   // ayagin öne gidecegi mesafe (mm)
 
-const int YUMUSAKLIK = 10; // her hareket kac parcaya bolunsun
+const int YUMUSAKLIK = 7; // her hareket kac parcaya bolunsun
 
 
 const int siraIleri[4] = {3, 1, 2, 0};      // creepwalk yon siralari
@@ -70,7 +70,7 @@ const int DUR = 0, ILERI = 1, GERI = 2, SOL = 3, SAG = 4, DON_SOL = 5, DON_SAG =
 int istenen = DUR;   // kullanıcının istediği (komutlar bunu değiştirir)
 int calisan = DUR;   // robotun şu an yaptığı
 
-
+void komutKontrol(); // globalde tanimlanmali
 
 
 const uint8_t kanallar[4][3] = {
@@ -388,6 +388,11 @@ void creepwalkbaslat(float yonIleri, float yonSol){
 void creepwalkTur(float yonIleri, float yonSol, const int sira[4]){
         for (int j = 0; j < 4; j++){
             bacakAdim(sira[j], yonIleri, yonSol);  
+            komutKontrol();
+            if(istenen != calisan){
+                return;
+            }
+
         }
         govdeKaydirYumusak(yonIleri, yonSol, YUMUSAKLIK);    
     }
@@ -494,6 +499,10 @@ void donmeBaslat(float aci){
 void donmeTur(float aci, const int sira[4]){
     for (int j=0; j<4; j++){
             bacakDonmeAdimi(sira[j], aci);
+            komutKontrol();
+            if(istenen != calisan){
+                return;
+            }
         }
         govdeDondurYumusak(aci, YUMUSAKLIK);
 }
@@ -567,24 +576,40 @@ void hareketTur(int h){
 
 
 void hareketBitir(int h){
+    const int *sira = siradonme;
+    
     if (h == ILERI){
-    creepwalkBitir(ADIM_BOYU, 0, siraIleri);
-    }
+        sira = siraGeri;   
+        }
         else if (h == GERI){
-        creepwalkBitir(-ADIM_BOYU, 0, siraGeri);
+        sira = siraIleri;
         } 
         else if (h == SOL){
-        creepwalkBitir(0, ADIM_BOYU, siraSol);    
+        sira = siraSag;
         }
         else if (h == SAG){
-        creepwalkBitir(0, -ADIM_BOYU, siraSag);
+        sira = siraSol;
         }
         else if (h == DON_SOL){
-        donmeBitir(-DONME_ACI, siradonme);   
+        sira = siradonme;
         }
         else if (h == DON_SAG){
-        donmeBitir(DONME_ACI, siradonme);
+        sira = siradonme;
         }
+
+   
+    for(int j= 0; j<4; j++){
+       
+        int b = sira[j];
+        float farkIleri = on[b] * NOTR_ILERI - ayakIleri[b];
+        float boySol = (NOTR_DISARI - ayakDisari[b]) * taraf[b];
+        if (fabs(farkIleri) < 1 && fabs(boySol) < 1){
+            continue;
+        }
+        bacakAdim(b, farkIleri, boySol);
+        
+
+    }
 
     
 }
@@ -841,12 +866,21 @@ void komutIsle(String komut) {
         }
 
         else if (komut == "kalk"){
-            yukseklikAyarla(AYAKTA_Z);
+            if (calisan != DUR){
+                bleYaz("once dur");             
+            }else{
+                yukseklikAyarla(AYAKTA_Z);
+            }
+            
         }
 
 
         else if (komut == "otur"){
-            yukseklikAyarla(STANDBY_Z);
+            if (calisan != DUR){
+                bleYaz("once dur");             
+            }else{
+                yukseklikAyarla(STANDBY_Z);
+            }
         }
 
         else if (komut.startsWith("yukseklik ")){
@@ -857,7 +891,7 @@ void komutIsle(String komut) {
             }
 
             else {
-                Serial.println("gecersiz z degeri girdiniz. -60 ile -125 araliginda girilmelidir.");
+                Serial.println("gecersiz z degeri girdiniz. -60 ile -115 araliginda girilmelidir.");
             }    
 
         }
@@ -891,7 +925,12 @@ void komutIsle(String komut) {
             int adimsayisi;
             int parsed = sscanf(komut.c_str(), "ileri %d", &adimsayisi);
             if (parsed == 1 && adimsayisi <= 5 && adimsayisi > 0){
-                creepwalk(adimsayisi, ADIM_BOYU, 0, siraIleri);
+                if (calisan != DUR){
+                   bleYaz("once dur");
+                }
+                else{
+                    creepwalk(adimsayisi, ADIM_BOYU, 0, siraIleri);
+                }
             }
             else{
                 Serial.println("1 ile 5 adim arasinda secebilirsiniz");
@@ -903,20 +942,31 @@ void komutIsle(String komut) {
             int adimsayisi;
             int parsed = sscanf(komut.c_str(), "geri %d", &adimsayisi);
             if (parsed == 1 && adimsayisi <= 5 && adimsayisi > 0){
-                creepwalk(adimsayisi, -ADIM_BOYU, 0, siraGeri);
+                if (calisan != DUR){
+                    bleYaz("once dur");
+                }
+                else{
+                    creepwalk(adimsayisi, -ADIM_BOYU, 0, siraGeri);
+                }
             }
+
             else{
                 Serial.println("1 ile 5 adim arasinda secebilirsiniz");
             }
-
         }
+        
        
         else if (komut.startsWith("don_sag ")){
             int tursayisi;
             float aci;
             int parsed = sscanf(komut.c_str(), "don_sag %d %f", &tursayisi, &aci);
             if (parsed == 2 && tursayisi <= 5 && tursayisi > 0){
-                donmeYuru(tursayisi, aci, siradonme);
+                if (calisan != DUR){
+                    bleYaz("once dur");
+                }
+                else{
+                    donmeYuru(tursayisi, aci, siradonme);  
+                }
             }
             else{
                 Serial.println("1 ile 5 adim arasinda secebilirsiniz");
@@ -929,7 +979,12 @@ void komutIsle(String komut) {
             float aci;
             int parsed = sscanf(komut.c_str(), "don_sol %d %f", &tursayisi, &aci);
             if (parsed == 2 && tursayisi <= 5 && tursayisi > 0){
-                donmeYuru(tursayisi, -aci, siradonme);
+                if (calisan != DUR){
+                    bleYaz("once dur");
+                }
+                else{
+                    donmeYuru(tursayisi, -aci, siradonme);
+                }
             }
             else{
                 Serial.println("1 ile 5 adim arasinda secebilirsiniz");
@@ -943,7 +998,13 @@ void komutIsle(String komut) {
             int adimsayisi;
             int parsed = sscanf(komut.c_str(), "sag_yana %d", &adimsayisi);
             if (parsed == 1 && adimsayisi <= 5 && adimsayisi > 0){
-                creepwalk(adimsayisi, 0, -ADIM_BOYU, siraSag);
+                if (calisan != DUR){
+                    bleYaz("once dur");
+                }
+                else{
+                    creepwalk(adimsayisi, 0, -ADIM_BOYU, siraSag);
+                }
+                
             }
             else{
                 Serial.println("1 ile 5 adim arasinda secebilirsiniz");
@@ -955,7 +1016,13 @@ void komutIsle(String komut) {
             int adimsayisi;
             int parsed = sscanf(komut.c_str(), "sol_yana %d", &adimsayisi);
             if (parsed == 1 && adimsayisi <= 5 && adimsayisi > 0){
-                creepwalk(adimsayisi, 0, ADIM_BOYU, siraSol);
+                if (calisan != DUR){
+                    bleYaz("once dur");
+                }
+                else{
+                    creepwalk(adimsayisi, 0, ADIM_BOYU, siraSol);
+                }
+                
             }
             else{
                 Serial.println("1 ile 5 adim arasinda secebilirsiniz");
@@ -1079,26 +1146,27 @@ void setup(){
         }
     }
 
-    //ayaklariNotrle();
-    //delay(5000);
-    //yukseklikAyarla(AYAKTA_Z);    // kalk: dizileri de doldurur
-    //delay(5000);
-    //creepwalk(3, ADIM_BOYU, 0, siraIleri); // ileri
-    //delay(15000);
-    //creepwalk(3, -ADIM_BOYU, 0, siraGeri); // geri
-    //delay(15000);
-    //creepwalk(3, 0, -ADIM_BOYU, siraSag); // saga
-    //delay(15000);
-    //creepwalk(3, 0, ADIM_BOYU, siraSol); // sola
+    
 
 
 }    
 
 
+void otomatikBaslangic(){
+    ayaklariNotrle();
+    delay(5000);
+    yukseklikAyarla(AYAKTA_Z);    // kalk: dizileri de doldurur
+    delay(5000);
+    creepwalk(3, ADIM_BOYU, 0, siraIleri); // ileri
+    delay(15000);
+    creepwalk(3, -ADIM_BOYU, 0, siraGeri); // geri
+    delay(15000);
+    creepwalk(3, 0, -ADIM_BOYU, siraSag); // saga
+    delay(15000);
+    creepwalk(3, 0, ADIM_BOYU, siraSol); // sola
+}
 
-
-
-void loop(){
+void komutKontrol(){
     if (Serial.available() > 0) {
         String komut = Serial.readStringUntil('\n');
         komut.trim();
@@ -1114,6 +1182,11 @@ void loop(){
         bleYaz("bitti");
 
     }
+}
+
+
+void loop(){
+    komutKontrol();
 
     if(istenen != calisan  && calisan != DUR){
         hareketBitir(calisan);
@@ -1129,8 +1202,7 @@ void loop(){
 
     if(calisan != DUR){
         hareketTur(calisan);
-        
-        
-    }
+    }    
 
+    
 }

@@ -56,7 +56,9 @@
             const lb = kol.buttons[4].pressed;
             const rb = kol.buttons[5].pressed;
             const y = kol.buttons[3].pressed;
-            const a = kol.buttons[0].pressed;    
+            const a = kol.buttons[0].pressed;   
+            const lt =  kol.buttons[6].value > 0.5;
+            const rt =  kol.buttons[7].value > 0.5;
 
             let yon = "dur";
             
@@ -73,9 +75,9 @@
             }else if(yatay > 0.5){
                 yon = "git sol";
             }
-            if(y){
+            if(lt){
                 yon = "kalk";
-            }else if(a){
+            }else if(rt){
                 yon = "otur";
             }   
             document.getElementById("kolDurum").textContent = yon;
