@@ -1,8 +1,15 @@
+> [!WARNING]
+> Bu proje Kırklareli Üniversitesi Mekatronik Mühendisliği öğrencisi Ahmed Kaan Uyan tarafından bizzat yapılmış proje sayfasıdır. Projedeki örümcekle ilgili tüm kod ve 3d tasarımlar kendisi tarafından yapılmış olup yalnızca webots simulasyonunu hazırlamada Claude yardımı alınmıştır.
+
 # ESP32 Spider
 
 ESP32-C3 tabanlı, kendi ters kinematiği ve creep yürüyüşü olan, telefondan gamepad ile kontrol edilen 12 servolu dört bacaklı örümcek robot.
 
 ![ESP32 Spider yürürken](media/yuruyus.gif)
+
+![Webots Simulasyonu](media/webotssim.gif)
+
+![3d Tasarım Ekran Görüntüsü](media/3dtasarim.png)
 
 **Web kumanda:** https://xech3.github.io/ESP32-Spider/
 
