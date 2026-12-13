@@ -1,5 +1,5 @@
 > [!WARNING]
-> Bu proje Kırklareli Üniversitesi Mekatronik Mühendisliği öğrencisi Ahmed Kaan Uyan tarafından bizzat yapılmış proje sayfasıdır. Projedeki örümcekle ilgili tüm kod, 3d tasarım ve 3d baskılar kendisi tarafından yapılmış olup yalnızca webots simulasyonunu hazırlamada Claude yardımı alınmıştır.
+> Bu proje Kırklareli Üniversitesi Mekatronik Mühendisliği öğrencisi Ahmed Kaan Uyan tarafından bizzat yapılmış proje sayfasıdır. Projedeki örümcekle ilgili tüm kod, gövdenin 3d baskıları ve 3d tasarımları kendisi tarafından yapılmış olup yalnızca webots simulasyonunu hazırlamada Claude yardımı alınmıştır.
 
 # ESP32 Spider
 
