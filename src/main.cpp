@@ -2,6 +2,8 @@
 #include <Wire.h>
 #include <Adafruit_PWMServoDriver.h>
 
+#include <U8g2lib.h>
+
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
@@ -70,7 +72,10 @@ const int DUR = 0, ILERI = 1, GERI = 2, SOL = 3, SAG = 4, DON_SOL = 5, DON_SAG =
 int istenen = DUR;   // kullanıcının istediği (komutlar bunu değiştirir)
 int calisan = DUR;   // robotun şu an yaptığı
 
-void komutKontrol(); // globalde tanimlanmali
+void komutKontrol(); 
+
+//ekran
+U8G2_SSD1306_72X40_ER_F_HW_I2C ekran(U8G2_R0, U8X8_PIN_NONE, 6, 5);
 
 
 const uint8_t kanallar[4][3] = {
@@ -106,6 +111,17 @@ const char* bacakAdlari[4] = {"On Sol", "On Sag", "Arka Sol", "Arka Sag"};
 const char* eklemAdlari[3] = {"Coxa", "Femur", "Tibia"};
 
 Adafruit_PWMServoDriver pwm = Adafruit_PWMServoDriver(0x40, Wire);
+
+void ekranaYaz(String metin){
+    ekran.clearBuffer();
+    ekran.setFont(u8g2_font_6x10_tf);
+    ekran.drawStr(0, 10, "Komut:");
+    ekran.drawStr(0, 28, metin.c_str());
+    ekran.sendBuffer();
+
+}
+
+
 
 
 int aciyiMikrosaniyeye(int aci)
@@ -1143,6 +1159,10 @@ void setup(){
         Serial.println("PCA9685 bulundu!");
     }
 
+    ekran.begin();
+    ekranaYaz("hazir");
+    
+
     pwm.setOscillatorFrequency(27000000);
     pwm.setPWMFreq(50);
     delay(10);
@@ -1184,6 +1204,7 @@ void komutKontrol(){
         bleYeniKomut = false;
         String komutKopya = bleKomut;
         komutKopya.trim();
+        ekranaYaz(komutKopya);
         bleYaz("alindi: " + komutKopya);
         komutIsle(komutKopya);
         bleYaz("bitti");
