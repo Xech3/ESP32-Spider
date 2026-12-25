@@ -1,5 +1,5 @@
 > [!WARNING]
-> Bu proje Kırklareli Üniversitesi Mekatronik Mühendisliği öğrencisi Ahmed Kaan Uyan tarafından bizzat yapılmış proje sayfasıdır. Projedeki örümcekle ilgili tüm kod, gövdenin 3d baskıları ve 3d tasarımları kendisi tarafından yapılmış olup yalnızca webots simulasyonunu hazırlamada Claude yardımı alınmıştır.
+> Bu proje Kırklareli Üniversitesi Mekatronik Mühendisliği öğrencisi Ahmed Kaan Uyan tarafından bizzat yapılmış proje sayfasıdır. Projedeki örümcekle ilgili tüm kod, gövdenin 3d baskıları ve 3d tasarımları kendisi tarafından yapılmış olup yalnızca webots simulasyonunu hazırlamada ve hata ayıklamada Claude yardımı alınmıştır.
 
 # ESP32 Spider
 
@@ -71,15 +71,6 @@ Ayak havadayken gövde kaydırılmış olduğu için hedef, kaydırmadan **önce
 ### Durum makinesi ve güvenli durma
 
 Komutlar sadece **istenen** hareketi değiştirir; robot, şu an yaptığı hareketi (**çalışan**) güvenli bir anda değiştirir.
-
-```mermaid
-stateDiagram-v2
-    [*] --> DUR
-    DUR --> YURUYOR: git <yön> → BAŞLAT
-    YURUYOR --> YURUYOR: bir bacak adımı, komut var mı?
-    YURUYOR --> DUR: dur → ayakları adım adım nötre getir
-    YURUYOR --> YURUYOR: yön değişti → önce BİTİR, sonra BAŞLAT
-```
 
 Robot her bacak adımından sonra komutları kontrol eder. Turun ortasında durulduğunda her ayak nötr konumuna tek tek adımlanır; bunu yaparken **ters yönün bacak sırası** kullanılır. 30 farklı durma senaryosunda maks eğim ≤ 0.5°.
 
