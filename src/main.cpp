@@ -615,6 +615,7 @@ void hareketBitir(int h){
 }
 
 
+//void elSalla(int )
 
 
 
@@ -748,17 +749,7 @@ void komutIsle(String komut) {
             yardimGoster();
 
         }
-        else if (komut == "standby") {
-            for (int i=0; i<4; i++) {
-                for (int j=0; j<3; j++) {
-                    eklemeAciYaz(i, j, 90);
-                    delay(500);
-                
-                }
-            }
-            mevcutZ = STANDBY_Z;
-            ayaklariNotrle();
-        }
+        
 
 
         else if (komut.startsWith("servo ")) {
@@ -880,6 +871,22 @@ void komutIsle(String komut) {
                 bleYaz("once dur");             
             }else{
                 yukseklikAyarla(STANDBY_Z);
+            }
+        }
+
+         else if (komut == "standby"){
+            if (calisan != DUR){
+                bleYaz("once dur");             
+            }else{
+                for (int i=0; i<4; i++) {
+                    for (int j=0; j<3; j++) {
+                    eklemeAciYaz(i, j, 90);
+                    delay(500);
+                
+                }
+            }
+            mevcutZ = STANDBY_Z;
+            ayaklariNotrle();
             }
         }
 

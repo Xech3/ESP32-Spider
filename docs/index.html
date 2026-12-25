@@ -11,6 +11,7 @@
     <button id="sagyanaBtn">sag yana 1</button>
     <button id="donsolBtn">don sol 1</button>
     <button id="donsagBtn">don sag 1</button>
+    <button id="standbyBtn">standby</button>
     <pre id="kayit"></pre>
     <div id="kolDurum">kol yok</div>
 
@@ -79,6 +80,8 @@
                 yon = "kalk";
             }else if(rt){
                 yon = "otur";
+            }else if(a){
+                yon = "standby";
             }   
             document.getElementById("kolDurum").textContent = yon;
             
@@ -118,10 +121,11 @@
         document.getElementById("baglanBtn").onclick = baglan;
         document.getElementById("kalkBtn").onclick = () => gonder("kalk");
         document.getElementById("oturBtn").onclick = () => gonder("otur");
-        document.getElementById("ileriBtn").onclick = () => gonder("git ileri 1");
-        document.getElementById("geriBtn").onclick = () => gonder("git geri 1");
-        document.getElementById("solyanaBtn").onclick = () => gonder("git sol_yana 1");
-        document.getElementById("sagyanaBtn").onclick = () => gonder("git sag_yana 1");
+        document.getElementById("standbyBtn").onclick = () => gonder("standby");
+        document.getElementById("ileriBtn").onclick = () => gonder("ileri 1");
+        document.getElementById("geriBtn").onclick = () => gonder("geri 1");
+        document.getElementById("solyanaBtn").onclick = () => gonder("sol_yana 1");
+        document.getElementById("sagyanaBtn").onclick = () => gonder("sag_yana 1");
         document.getElementById("donsolBtn").onclick = () => gonder("don_sol 1 10");
         document.getElementById("donsagBtn").onclick = () => gonder("don_sag 1 10");
         
